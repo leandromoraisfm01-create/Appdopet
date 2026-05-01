@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PetSuperApp Cloud Pro - Gestão Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5b4bc4;
+            --accent: #fd79a8;
+            --accent-light: #ffe2f0;
+            --bg: #f4f7fc;
+            --card: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #ff7675;
+            --pix-green: #32B768;
+            --pix-gradient-start: #11998e;
+            --pix-gradient-end: #38ef7d;
+            --border-radius: 24px;
+            --shadow-sm: 0 8px 20px rgba(0,0,0,0.03);
+            --shadow-md: 0 12px 28px rgba(0,0,0,0.08);
+            --shadow-lg: 0 20px 35px rgba(0,0,0,0.2);
+            --neon-glow: 0 0 15px rgba(56, 239, 125, 0.6), 0 0 30px rgba(17, 153, 142, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        /* Header aprimorado */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #a29bfe 100%);
+            color: white;
+            padding: 2rem 1.8rem;
+            border-radius: 0 0 32px 32px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            z-index: 2;
+        }
+
+        .pet-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #petDisplayName {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sync-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 20px 18px;
+        }
+
+        /* Cards modernos */
+        .card {
+            background: var(--card);
+            border-radius: var(--border-radius);
+            padding: 1.4rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+        }
+
+        /* Inputs melhorados */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .profile-input, textarea, .inline-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e9ecef;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #fefefe;
+            font-family: inherit;
+        }
+
+        .profile-input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        /* Botões */
+        .btn-save, .btn-primary, .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 0;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover, .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        /* BOTÃO DE APOIO INOVADOR E VISÍVEL */
+        .support-btn {
+            position: fixed;
+            bottom: 95px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--pix-gradient-start), var(--pix-gradient-end));
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg), var(--neon-glow);
+            cursor: pointer;
+            z-index: 200;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255,255,255,0.5);
+            animation: float 3s ease-in-out infinite, pulseGlow 2s infinite;
+        }
+
+        .support-btn:hover {
+            transform: scale(1.12) rotate(5deg);
+            box-shadow: 0 0 25px rgba(56, 239, 125, 0.9), 0 10px 30px rgba(0,0,0,0.3);
+            border-color: white;
+        }
+
+        .support-btn i {
+            font-size: 32px;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            transition: 0.2s;
+        }
+
+        .support-btn:hover i {
+            animation: heartbeat 1s infinite;
+        }
+
+        /* Tooltip inovador */
+        .support-tooltip {
+            position: absolute;
+            right: 80px;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .support-btn:hover .support-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4), 0 0 0 0 rgba(56, 239, 125, 0.7); }
+            70% { box-shadow: 0 5px 25px rgba(56, 239, 125, 0.6), 0 0 0 15px rgba(56, 239, 125, 0); }
+            100% { box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4), 0 0 0 0 rgba(56, 239, 125, 0); }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            40% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Timer refeição */
+        .meal-card {
+            background: linear-gradient(145deg, #fff7e8, #fff2e0);
+            border-left: 6px solid var(--warning);
+        }
+
+        .next-meal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            margin: 12px 0;
+            box-shadow: inset 0 1px 3px #0001, 0 3px 6px #0001;
+        }
+
+        .meal-time {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        .meal-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Lista vacinas */
+        .vaccine-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fe;
+            margin-bottom: 8px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            transition: 0.1s;
+        }
+
+        .vaccine-name {
+            font-weight: 600;
+        }
+
+        .vaccine-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+
+        .delete-vac {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+
+        .delete-vac:hover {
+            background: #ffe2e2;
+        }
+
+        /* Barra de navegação inferior */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 520px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-item {
+            color: #cbd5e1;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 6px 20px;
+            border-radius: 40px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: #edeaff;
+        }
+
+        /* seção de recomendações IA simplificada */
+        .insight-box {
+            background: var(--accent-light);
+            border-radius: 20px;
+            padding: 14px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .fa-lightbulb {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .loading-placeholder {
+            animation: pulse 1.2s infinite;
+            color: #aaa;
+        }
+
+        /* Modal Pop-up evolução visual */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #ffffff, #fef9f2);
+            max-width: 360px;
+            width: 85%;
+            border-radius: 48px;
+            padding: 28px 24px 32px;
+            text-align: center;
+            box-shadow: var(--shadow-lg), 0 0 0 4px rgba(50, 183, 104, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h3 {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .pix-code {
+            background: #f0faf5;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 15px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 11px;
+            color: #1a3b2e;
+            border: 1px dashed var(--pix-green);
+        }
+
+        .btn-copy-pix {
+            background: linear-gradient(95deg, #11998e, #38ef7d);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 40px;
+            width: 100%;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-copy-pix:hover {
+            transform: scale(0.98);
+            filter: brightness(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="pet-avatar">
+        <h1 id="petDisplayName">🐾 Meu Pet</h1>
+        <div class="sync-badge" id="syncMessage">
+            <i class="fas fa-cloud-upload-alt"></i> <span>sincronizando</span>
+        </div>
+    </div>
+    <p style="font-size: 0.75rem; opacity: 0.85; margin-top: 8px;"><i class="fas fa-shield-alt"></i> Dados seguros na nuvem</p>
+</div>
+
+<div class="container" id="mainContainer">
+    <!-- Perfil -->
+    <div class="card" id="perfilCard">
+        <h3><i class="fas fa-paw"></i> Perfil do Pet</h3>
+        <div class="input-group">
+            <label><i class="fas fa-tag"></i> Nome</label>
+            <input type="text" id="petName" class="profile-input" placeholder="Ex: Thor, Luna, Mel">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-calendar-alt"></i> Idade (anos)</label>
+            <input type="number" id="petAge" class="profile-input" placeholder="Idade" step="0.5">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-sticky-note"></i> Características / Observações</label>
+            <textarea id="petTraits" class="profile-input" placeholder="Ex: Muito ativo, alérgico a frango, toma banho 2x mês..."></textarea>
+        </div>
+        <button class="btn-save" onclick="window.saveProfile()"><i class="fas fa-save"></i> Salvar perfil</button>
+    </div>
+
+    <!-- Controle de Refeição -->
+    <div class="card meal-card">
+        <h3><i class="fas fa-bowl-food"></i> Horário da Refeição</h3>
+        <div class="next-meal-box">
+            <span class="meal-label"><i class="far fa-clock"></i> PRÓXIMA REFEIÇÃO</span>
+            <div class="meal-time" id="nextMealDisplay">--:--</div>
+            <div class="meal-label" id="lastMealText">Última refeição: não registrada</div>
+        </div>
+        <button class="btn-save" style="background: #f39c12;" onclick="window.registerMeal()"><i class="fas fa-check-circle"></i> Registrar Refeição Agora</button>
+        <div class="insight-box" id="mealTip">
+            <i class="fas fa-lightbulb"></i>
+            <span>Registre a refeição para calcular o próximo horário (intervalo de 6h para adultos).</span>
+        </div>
+    </div>
+
+    <!-- Vacinas -->
+    <div class="card">
+        <h3><i class="fas fa-syringe"></i> Carteira de Vacinas</h3>
+        <div style="display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;">
+            <input type="text" id="vacName" placeholder="Ex: V10, Antirrábica" style="flex: 2; padding: 12px; border-radius: 30px; border: 1px solid #e2e8f0;">
+            <input type="date" id="vacDate" style="flex: 1.2; padding: 12px; border-radius: 30px; border: 1px solid #e2e8f0;">
+            <button onclick="window.addVaccine()" style="background: var(--success); color:white; border:none; border-radius: 40px; padding: 0 18px; font-weight: bold;"><i class="fas fa-plus"></i></button>
+        </div>
+        <div id="vaccineList" style="max-height: 260px; overflow-y: auto;">
+            <div class="loading-placeholder" style="text-align:center; padding:20px">Carregando vacinas...</div>
+        </div>
+        <div class="insight-box" style="margin-top: 12px; background:#eaf7f0;">
+            <i class="fas fa-bell"></i>
+            <span>Vacinas vencidas ou próximas serão destacadas em laranja.</span>
+        </div>
+    </div>
+
+    <!-- Dicas inteligentes -->
+    <div class="card" id="dicasCard">
+        <h3><i class="fas fa-robot"></i> Dica Inteligente</h3>
+        <div id="smartTipContent">
+            <i class="fas fa-spinner fa-pulse"></i> Analisando perfil...
+        </div>
+    </div>
+</div>
+
+<!-- BOTÃO DE APOIO INOVADOR + TOOLTIP -->
+<button class="support-btn" id="supportBtn">
+    <i class="fas fa-hand-holding-heart"></i>
+    <span class="support-tooltip">💚 Apoie o projeto! 💚</span>
+</button>
+
+<!-- Modal Pop-up para apoio ao projeto -->
+<div class="modal-overlay" id="supportModal">
+    <div class="modal-content">
+        <i class="fas fa-paw" style="font-size: 48px; background: linear-gradient(135deg, #11998e, #38ef7d); -webkit-background-clip: text; background-clip: text; color: transparent;"></i>
+        <h3>Ajude o PetSuperApp</h3>
+        <p>Seu apoio mantém o app gratuito, cheio de novidades e cuidando de muitos pets! 🐶🐱</p>
+        <div style="background:#e9f5ef; border-radius: 30px; padding: 8px; margin: 10px 0;">
+            <i class="fas fa-qrcode" style="font-size: 54px; color: #32B768;"></i>
+        </div>
+        <div class="pix-code" id="pixCodeDisplay">
+            00020126330014br.gov.bcb.pix0111357839128085204000053039865802BR5916Leandro Ferreira6009Sao Paulo62230519daqr23785941001949863043D68
+        </div>
+        <button class="btn-copy-pix" id="copyPixBtn">
+            <i class="fas fa-copy"></i> Copiar código PIX
+        </button>
+        <button class="btn-close-modal" id="closeModalBtn" style="background: #e2e8f0; border:none; padding: 10px; border-radius: 40px; width:100%; font-weight:600; margin-top:8px; cursor:pointer;">
+            <i class="fas fa-times"></i> Fechar
+        </button>
+        <p style="font-size: 0.7rem; margin-top: 12px;">Chave aleatória: Leandro Ferreira</p>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-item active" data-tab="home"><i class="fas fa-home"></i></div>
+    <div class="nav-item" data-tab="perfil"><i class="fas fa-id-card"></i></div>
+    <div class="nav-item" data-tab="saude"><i class="fas fa-heartbeat"></i></div>
+    <div class="nav-item" data-tab="dicas"><i class="fas fa-brain"></i></div>
+</div>
+
+<script type="module">
+  // ================= CONFIGURAÇÃO (Firebase opcional + localStorage) =================
+  const firebaseConfig = {
+    apiKey: "AIzaSyB-sample-key-please-replace",
+    authDomain: "petapp-example.firebaseapp.com",
+    projectId: "petapp-example",
+    storageBucket: "petapp-example.appspot.com",
+    messagingSenderId: "123456789012",
+    appId: "1:123456789012:web:abc123def456"
+  };
+  
+  let useLocalStorage = false;
+  if (firebaseConfig.apiKey === "AIzaSyB-sample-key-please-replace") {
+    useLocalStorage = true;
+    document.getElementById('syncMessage').innerHTML = '<i class="fas fa-database"></i> <span>Modo offline</span>';
+  } else {
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+      const { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+      const { getAuth, signInAnonymously, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js");
+      
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const auth = getAuth(app);
+      let userId = null;
+      signInAnonymously(auth);
+      
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          userId = user.uid;
+          document.getElementById('syncMessage').innerHTML = '<i class="fas fa-cloud"></i> <span>Sincronizado ✓</span>';
+          initFirebaseApp(db, auth, userId);
+        }
+      });
+    } catch(e) {
+      useLocalStorage = true;
+      document.getElementById('syncMessage').innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span>Offline/local</span>';
+    }
+  }
+  
+  if (useLocalStorage) initLocalStorageApp();
+  
+  // ---------- localStorage ----------
+  function initLocalStorageApp() {
+    let petData = JSON.parse(localStorage.getItem("petApp_profile")) || { name: "", age: "", traits: "", lastMeal: null };
+    let vaccines = JSON.parse(localStorage.getItem("petApp_vaccines")) || [];
+    
+    function updateUI() {
+      document.getElementById('petName').value = petData.name || '';
+      document.getElementById('petAge').value = petData.age || '';
+      document.getElementById('petTraits').value = petData.traits || '';
+      document.getElementById('petDisplayName').innerHTML = petData.name ? `${petData.name} 🐾` : "Meu Pet 🐾";
+      if(petData.lastMeal) {
+        let lastDate = new Date(petData.lastMeal);
+        let nextDate = new Date(lastDate.getTime() + 6*60*60*1000);
+        document.getElementById('nextMealDisplay').innerText = nextDate.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        document.getElementById('lastMealText').innerHTML = `Última refeição: ${lastDate.toLocaleDateString()} às ${lastDate.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+      } else {
+        document.getElementById('nextMealDisplay').innerText = "---";
+        document.getElementById('lastMealText').innerHTML = "Nenhuma refeição registrada";
+      }
+      renderVaccinesLocal(vaccines);
+      generateSmartTip(petData.name, petData.traits);
+    }
+    
+    function renderVaccinesLocal(list) {
+      const container = document.getElementById('vaccineList');
+      container.innerHTML = "";
+      if(list.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:15px; color:#aaa;"><i class="fas fa-file-medical"></i> Nenhuma vacina cadastrada</div>';
+        return;
+      }
+      list.sort((a,b) => new Date(b.date) - new Date(a.date));
+      list.forEach((vac, idx) => {
+        const vacDate = new Date(vac.date);
+        const isExpired = (new Date() - vacDate) > 365*24*60*60*1000;
+        const row = document.createElement('div');
+        row.className = "vaccine-item";
+        row.style.background = isExpired ? "#fff0f0" : "#f8f9fe";
+        row.innerHTML = `
+            <div><span class="vaccine-name">${escapeHtml(vac.name)}</span></div>
+            <div><span class="vaccine-date">${vacDate.toLocaleDateString()}</span>
+            <button class="delete-vac" data-idx="${idx}"><i class="fas fa-trash-alt"></i></button></div>
+        `;
+        container.appendChild(row);
+        row.querySelector('.delete-vac').addEventListener('click', () => {
+          vaccines.splice(idx,1);
+          localStorage.setItem("petApp_vaccines", JSON.stringify(vaccines));
+          renderVaccinesLocal(vaccines);
+          generateSmartTip(petData.name, petData.traits);
+        });
+      });
+    }
+    
+    window.saveProfile = () => {
+      petData.name = document.getElementById('petName').value;
+      petData.age = document.getElementById('petAge').value;
+      petData.traits = document.getElementById('petTraits').value;
+      localStorage.setItem("petApp_profile", JSON.stringify(petData));
+      updateUI();
+      alert("Perfil salvo localmente ✅");
+    };
+    
+    window.registerMeal = () => {
+      petData.lastMeal = new Date().toISOString();
+      localStorage.setItem("petApp_profile", JSON.stringify(petData));
+      updateUI();
+      alert("Refeição registrada! Próxima refeição calculada em 6 horas.");
+    };
+    
+    window.addVaccine = () => {
+      const name = document.getElementById('vacName').value.trim();
+      const date = document.getElementById('vacDate').value;
+      if(name && date) {
+        vaccines.push({ name, date });
+        localStorage.setItem("petApp_vaccines", JSON.stringify(vaccines));
+        document.getElementById('vacName').value = "";
+        document.getElementById('vacDate').value = "";
+        updateUI();
+      } else alert("Preencha nome e data da vacina");
+    };
+    
+    function generateSmartTip(name, traits) {
+      let tip = "";
+      if(name && name.toLowerCase().includes("thor")) tip = "⚡ Seu super-herói precisa de exercícios diários!";
+      else if(traits && traits.toLowerCase().includes("alérgico")) tip = "🐾 Pet com alergia: evite frango e consulte sempre o veterinário.";
+      else if(traits && traits.toLowerCase().includes("dócil")) tip = "🥰 Ame mais ainda com carinho e petiscos naturais!";
+      else if(petData.lastMeal && new Date() > new Date(new Date(petData.lastMeal).getTime() + 8*3600000)) tip = "🍽️ Já passou da hora da refeição! Considere dar comida agora.";
+      else tip = "✨ Mantenha as vacinas em dia e hidratação sempre fresca!";
+      document.getElementById('smartTipContent').innerHTML = `<i class="fas fa-lightbulb" style="color:var(--accent)"></i> ${tip}`;
+    }
+    
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;});}
+    updateUI();
+  }
+  
+  // Firebase real (resumido)
+  function initFirebaseApp(db, auth, userId) {
+    let docRef = doc(db, "users", userId);
+    let vacRef = collection(db, "users", userId, "vaccines");
+    onSnapshot(docRef, (snap) => {
+      if(snap.exists()) {
+        const data = snap.data();
+        document.getElementById('petName').value = data.name || "";
+        document.getElementById('petAge').value = data.age || "";
+        document.getElementById('petTraits').value = data.traits || "";
+        document.getElementById('petDisplayName').innerHTML = data.name ? data.name + " 🐾" : "Meu Pet 🐾";
+        if(data.lastMeal) {
+          let last = data.lastMeal.toDate ? data.lastMeal.toDate() : new Date(data.lastMeal);
+          let next = new Date(last.getTime() + 6*60*60*1000);
+          document.getElementById('nextMealDisplay').innerText = next.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+          document.getElementById('lastMealText').innerHTML = `Última refeição: ${last.toLocaleDateString()} ${last.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+        }
+      }
+    });
+    onSnapshot(query(vacRef, orderBy("date", "desc")), (snap) => {
+      const listDiv = document.getElementById('vaccineList');
+      listDiv.innerHTML = "";
+      if(snap.empty) { listDiv.innerHTML = '<div style="text-align:center; padding:15px">📭 Nenhuma vacina</div>'; return; }
+      snap.forEach(vDoc => {
+        let v = vDoc.data();
+        let dateObj = new Date(v.date);
+        let expired = (new Date() - dateObj) > 31536000000;
+        let itemDiv = document.createElement("div");
+        itemDiv.className = "vaccine-item";
+        itemDiv.style.background = expired ? "#fff1f0" : "#f8f9fe";
+        itemDiv.innerHTML = `<span class="vaccine-name">${escapeHtml(v.name)}</span>
+            <div><span class="vaccine-date">${dateObj.toLocaleDateString()}</span>
+            <button class="delete-vac" data-id="${vDoc.id}"><i class="fas fa-trash"></i></button></div>`;
+        itemDiv.querySelector(".delete-vac").addEventListener('click', () => { if(confirm("Remover?")) deleteDoc(vDoc.ref); });
+        listDiv.appendChild(itemDiv);
+      });
+    });
+    window.saveProfile = async () => { await setDoc(docRef, { name: document.getElementById('petName').value, age: document.getElementById('petAge').value, traits: document.getElementById('petTraits').value }, { merge: true }); alert("Perfil salvo"); };
+    window.registerMeal = async () => { await setDoc(docRef, { lastMeal: new Date() }, { merge: true }); };
+    window.addVaccine = async () => { let name = document.getElementById('vacName').value, date = document.getElementById('vacDate').value; if(name && date) { await addDoc(vacRef, { name, date: new Date(date) }); document.getElementById('vacName').value = ""; document.getElementById('vacDate').value = ""; } else alert("Preencha vacina"); };
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+  }
+  
+  // ========== POP-UP + PIX + BOTÃO VISÍVEL ==========
+  const supportBtn = document.getElementById('supportBtn');
+  const modal = document.getElementById('supportModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const copyPixBtn = document.getElementById('copyPixBtn');
+  const pixCodeElement = document.getElementById('pixCodeDisplay');
+  
+  function openModal() { modal.classList.add('active'); }
+  function closeModal() { modal.classList.remove('active'); }
+  supportBtn.addEventListener('click', openModal);
+  closeModalBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  copyPixBtn.addEventListener('click', async () => { await navigator.clipboard.writeText(pixCodeElement.innerText); alert("💚 Código PIX copiado! Muito obrigado pelo apoio."); });
+  
+  // navegação entre abas
+  const allCards = document.querySelectorAll('.card');
+  function showTab(tabId) {
+    if(tabId === 'home') allCards.forEach(c => c.style.display = 'block');
+    else if(tabId === 'perfil') { allCards.forEach(c => c.style.display = 'none'); document.getElementById('perfilCard').style.display = 'block'; }
+    else if(tabId === 'saude') { allCards.forEach(c => c.style.display = 'none'); document.querySelector('.meal-card').style.display = 'block'; document.querySelector('.card:has(#vaccineList)').style.display = 'block'; }
+    else if(tabId === 'dicas'){ allCards.forEach(c => c.style.display = 'none'); document.getElementById('dicasCard').style.display = 'block'; }
+  }
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showTab(btn.getAttribute('data-tab'));
+    });
+  });
+  showTab('home');
+</script>
+</body>
+</html>
